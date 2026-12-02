@@ -45,8 +45,11 @@ TOP_MARGIN = 20
 
 def get_daily_minutes(weread_api):
     """{date(): minutes_read} built from WeRead's readdata/summary endpoint."""
+    weread_api.session.get("https://weread.qq.com/")
     api_data = weread_api.get_api_data()
     print(f"[debug] api_data 顶层字段: {list(api_data.keys())}")
+    if "errcode" in api_data:
+        print(f"[debug] errcode={api_data.get('errcode')} errmsg={api_data.get('errmsg')}")
     read_times = api_data.get("readTimes", {}) or {}
     print(f"[debug] readTimes 条目数: {len(read_times)}")
     if read_times:
