@@ -46,11 +46,19 @@ TOP_MARGIN = 20
 def get_daily_minutes(weread_api):
     """{date(): minutes_read} built from WeRead's readdata/summary endpoint."""
     api_data = weread_api.get_api_data()
+    print(f"[debug] api_data 顶层字段: {list(api_data.keys())}")
     read_times = api_data.get("readTimes", {}) or {}
+    print(f"[debug] readTimes 条目数: {len(read_times)}")
+    if read_times:
+        sample = list(read_times.items())[:5]
+        print(f"[debug] readTimes 样例 (时间戳: 秒数): {sample}")
     daily_minutes = {}
     for ts_str, seconds in read_times.items():
         d = datetime.fromtimestamp(int(ts_str), tz=timezone.utc).date()
         daily_minutes[d] = round((seconds or 0) / 60.0, 1)
+    if daily_minutes:
+        print(f"[debug] 解析出的天数: {len(daily_minutes)}, 年份范围: "
+              f"{min(daily_minutes).isoformat()} ~ {max(daily_minutes).isoformat()}")
     return daily_minutes
 
 
